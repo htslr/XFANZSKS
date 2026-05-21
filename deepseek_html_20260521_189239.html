@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>消防安全知识考试 | 随机抽题 · 可重考一次 · 手机扫码考试</title>
+    <!-- QRCode.js 轻量库：生成二维码 -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f0f4f8;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            padding: 30px 20px;
+            color: #1e2a3e;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* 头部区域 flex 布局，支持左右排列 */
+        .exam-header {
+            background: linear-gradient(135deg, #1e3c2c, #2a5a3a);
+            color: white;
+            padding: 20px 28px;
+            border-radius: 32px;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.1);
+            margin-bottom: 28px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .header-left {
+            flex: 2;
+        }
+
+        .header-left h1 {
+            font-size: 1.8rem;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background-color: #ffc107;
+            color: #1e3c2c;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 15px;
+            gap: 12px;
+        }
+
+        .rule-text {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+        }
+
+        .score-area {
+            background: white;
+            color: #1e3c2c;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-weight: bold;
+        }
+
+        /* 右侧二维码卡片 */
+        .qrcard {
+            background: rgba(255,255,255,0.95);
+            border-radius: 28px;
+            padding: 12px 18px;
+            text-align: center;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+            min-width: 140px;
+        }
+
+        .qrcard p {
+            color: #1e3c2c;
+            font-weight: bold;
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+        }
+
+        #qrcode {
+            display: flex;
+            justify-content: center;
+        }
+
+        #qrcode img, #qrcode canvas {
+            width: 90px;
+            height: 90px;
+            border-radius: 12px;
+            background: white;
+            padding: 5px;
+        }
+
+        .qr-tip {
+            font-size: 0.7rem;
+            color: #2a5a3a;
+            margin-top: 6px;
+        }
+
+        /* 题目卡片 */
+        .question-card {
+            background: white;
+            border-radius: 28px;
+            padding: 20px 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: all 0.2s;
+            border-left: 6px solid #2a7f4e;
+        }
+
+        .q-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .q-num {
+            background: #eef2f5;
+            padding: 2px 12px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            color: #2c5a3b;
+        }
+
+        .question-text {
+            font-size: 1rem;
+            font-weight: 500;
+            line-height: 1.4;
+            margin: 8px 0 14px 0;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .option {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            background: #f9fbfd;
+            padding: 10px 15px;
+            border-radius: 60px;
+            border: 1px solid #e2e8f0;
+            transition: 0.1s;
+            cursor: pointer;
+        }
+
+        .option:hover {
+            background: #eef4ff;
+            border-color: #2a7f4e;
+        }
+
+        input[type="radio"] {
+            margin-top: 2px;
+            accent-color: #2a7f4e;
+            transform: scale(1.1);
+            cursor: pointer;
+        }
+
+        .option-text {
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        /* 按钮区域 */
+        .action-bar {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: #1e3c2c;
+            border: none;
+            color: white;
+            font-size: 1rem;
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        button:hover {
+            background: #2a5a3a;
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .btn-secondary {
+            background: #4b6f5c;
+        }
+
+        .btn-secondary:hover {
+            background: #2c5e46;
+        }
+
+        .btn-outline {
+            background: white;
+            color: #1e3c2c;
+            border: 2px solid #1e3c2c;
+        }
+
+        .btn-outline:hover {
+            background: #1e3c2c;
+            color: white;
+        }
+
+        .result-panel {
+            background: #ffffffdd;
+            backdrop-filter: blur(4px);
+            border-radius: 32px;
+            padding: 20px 28px;
+            margin-top: 20px;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.05);
+        }
+
+        .result-header {
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-left: 8px solid #ff9800;
+            padding-left: 18px;
+            margin-bottom: 20px;
+        }
+
+        .analysis-item {
+            border-bottom: 1px solid #e2edf2;
+            padding: 16px 0;
+        }
+
+        .analysis-question {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .analysis-detail {
+            font-size: 0.9rem;
+            color: #2c3e4e;
+            background: #f8fafc;
+            padding: 8px 12px;
+            border-radius: 20px;
+            margin-top: 6px;
+        }
+
+        .correct-badge {
+            color: #2b7e3a;
+            font-weight: bold;
+        }
+
+        .wrong-badge {
+            color: #c0392b;
+            font-weight: bold;
+        }
+
+        .pass {
+            background: #c8e6d9;
+            color: #14532d;
+        }
+
+        .fail {
+            background: #ffe6e5;
+            color: #b91c1c;
+        }
+
+        .disabled-radio {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.75rem;
+            color: #5e7c6b;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 750px) {
+            body {
+                padding: 16px;
+            }
+            .exam-header {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+            }
+            .qrcard {
+                align-self: center;
+                width: fit-content;
+            }
+            .question-card {
+                padding: 16px;
+            }
+            .option {
+                gap: 10px;
+                padding: 8px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="exam-header">
+        <div class="header-left">
+            <h1>
+                🔥 消防安全知识考核
+                <span class="badge">合格线80分</span>
+            </h1>
+            <div class="info-row">
+                <div class="rule-text">📋 共10题，每题10分，满分100分 · 随机抽题</div>
+                <div class="score-area" id="retakeStatus">✏️ 每人拥有1次重考机会</div>
+            </div>
+        </div>
+        <!-- 二维码区域：手机扫码考试 -->
+        <div class="qrcard">
+            <p>📱 手机扫码 立即考试</p>
+            <div id="qrcode"></div>
+            <div class="qr-tip">微信/浏览器扫码 即可答题</div>
+        </div>
+    </div>
+
+    <div id="examArea">
+        <div id="questionsContainer"></div>
+        <div class="action-bar">
+            <button id="submitBtn">📥 提交试卷</button>
+            <button id="retakeBtn" class="btn-secondary" style="display: none;">🔄 重考（剩余1次）</button>
+        </div>
+    </div>
+
+    <div id="resultArea" style="display: none;"></div>
+    <footer>安全无小事，防患于未“燃”</footer>
+</div>
+
+<script>
+    // ---------- 完整题库（基于提供的50道消防安全题，严格匹配）----------
+    const FULL_QUESTION_SET = [
+        { text: "燃烧发生的三个基本要素是什么？", options: ["A. 氧气、温度、火焰", "B. 可燃物、助燃物、着火源", "C. 木材、汽油、电器", "D. 烟雾、热量、光线"], answer: "B" },
+        { text: "“一畅”指的是什么？", options: ["A. 畅通消防车道", "B. 畅通消防安全疏散通道和安全出口", "C. 畅通消防水源", "D. 畅通消防报警系统"], answer: "B" },
+        { text: "“两会”中的“会报警和扑救初期火灾”外，另一“会”是什么？", options: ["A. 会使用灭火器", "B. 会组织疏散演练", "C. 会自救逃生", "D. 会检查火灾隐患"], answer: "C" },
+        { text: "“四懂四会”中，“四懂”不包括以下哪一项？", options: ["A. 懂本岗位的火灾危险性", "B. 懂预防火灾的措施", "C. 懂扑救初期火灾的方法", "D. 懂消防设备的维修"], answer: "D" },
+        { text: "“四个能力”中，以下哪一项不属于其内容？", options: ["A. 检查消除火灾隐患能力", "B. 组织人员疏散逃生能力", "C. 消防宣传教育培训能力", "D. 火灾事故赔偿能力"], answer: "D" },
+        { text: "扑救火灾的原则不包括以下哪一项？", options: ["A. 先控制，后消灭", "B. 先救人，后救物", "C. 先断电，后扑救", "D. 先报警，后逃生"], answer: "D" },
+        { text: "燃烧三要素中，改变哪一个因素可以有效预防火灾？", options: ["A. 减少可燃物数量", "B. 增加助燃物", "C. 提高着火源温度", "D. 增加氧气浓度"], answer: "A" },
+        { text: "消防安全“四个能力”中，与员工日常培训最直接相关的是？", options: ["A. 扑救初期火灾能力", "B. 消防宣传教育培训能力", "C. 检查消除火灾隐患能力", "D. 组织人员疏散逃生能力"], answer: "B" },
+        { text: "“四懂”中，“懂本岗位的火灾危险性”属于哪一类知识？", options: ["A. 预防", "B. 识别", "C. 扑救", "D. 逃生"], answer: "B" },
+        { text: "“四会”中不包括以下哪一项？", options: ["A. 会报警", "B. 会使用消防器材", "C. 会扑救初期火灾", "D. 会设计消防预案"], answer: "D" },
+        { text: "灭火的“抑制法”是指？", options: ["A. 用湿棉被盖住火源", "B. 用水冷却燃烧物", "C. 喷洒化学药剂阻止燃烧", "D. 拆除邻近可燃物"], answer: "C" },
+        { text: "下列哪种方法属于“窒息法”扑救火灾？", options: ["A. 用水枪喷洒燃烧物", "B. 用石棉毯覆盖燃烧物表面", "C. 转移可燃液体", "D. 喷洒干粉"], answer: "B" },
+        { text: "生产企业火灾的显著特点之一是？", options: ["A. 烟雾少", "B. 爆炸性火灾多", "C. 不易蔓延", "D. 温度低"], answer: "B" },
+        { text: "企业火灾中，大面积流淌性火灾通常与哪种物质有关？", options: ["A. 固体木材", "B. 可燃、易燃液体", "C. 金属粉末", "D. 电器设备"], answer: "B" },
+        { text: "立体性火灾多是由于？", options: ["A. 建筑结构单一", "B. 生产设备密集布置且建筑互相串通", "C. 消防通道堵塞", "D. 缺乏灭火器材"], answer: "B" },
+        { text: "企业违规占用防火间距的主要后果是？", options: ["A. 扩大工作空间", "B. 增加采光", "C. 破坏防火分区", "D. 提高生产效率"], answer: "C" },
+        { text: "易燃易爆场所操作人员严禁穿戴什么？", options: ["A. 防静电服装", "B. 防静电鞋帽", "C. 钉子鞋、化纤衣物", "D. 棉质工作服"], answer: "C" },
+        { text: "易燃易爆场所必须使用什么类型的电器设备？", options: ["A. 防水型", "B. 节能型", "C. 防爆型", "D. 智能型"], answer: "C" },
+        { text: "在积存有可燃气体的管沟附近动火前，必须？", options: ["A. 直接动火", "B. 经处理和检验，确认无火灾危险", "C. 用水冲洗", "D. 打开窗户通风"], answer: "B" },
+        { text: "火灾爆炸危险较大的厂房内，检修设备时应优先？", options: ["A. 原地动火", "B. 拆卸到安全地点检修", "C. 请消防队监护即可", "D. 关闭电源后动火"], answer: "B" },
+        { text: "企业火灾中员工安全素质低的表现是？", options: ["A. 能熟练使用灭火器", "B. 能及时报警", "C. 扑救初起火灾能力弱", "D. 能有序逃生"], answer: "C" },
+        { text: "企业火灾发展速度快的原因不包括？", options: ["A. 燃烧强度大", "B. 火场温度高", "C. 辐射热强", "D. 消防车到达快"], answer: "D" },
+        { text: "使用干粉灭火器前，应检查什么？", options: ["A. 压力表指针是否在绿色区域", "B. 是否充满电", "C. 软管长度", "D. 生产厂家"], answer: "A" },
+        { text: "干粉灭火器压力表指针在红色区域表示？", options: ["A. 压力正常", "B. 压力过高", "C. 压力不足", "D. 灭火器过期"], answer: "C" },
+        { text: "使用干粉灭火器时，应站在什么位置？", options: ["A. 下风口", "B. 任意位置", "C. 上风口且安全距离", "D. 火源正前方"], answer: "C" },
+        { text: "干粉灭火器适用于扑救哪些火灾？", options: ["A. 仅固体火灾", "B. 仅液体火灾", "C. 固体、液体、气体火灾", "D. 仅电器火灾"], answer: "C" },
+        { text: "使用干粉灭火器时，应对准火焰的什么部位喷射？", options: ["A. 火焰顶部", "B. 火焰中部", "C. 火焰根部边缘", "D. 火焰任意部位"], answer: "C" },
+        { text: "下列哪种方法属于“隔离法”灭火？", options: ["A. 用水冷却燃烧物", "B. 拆除与火场相连的可燃建筑物", "C. 用湿棉被覆盖", "D. 喷洒干粉"], answer: "B" },
+        { text: "“冷却法”灭火的主要作用是？", options: ["A. 隔绝空气", "B. 降低燃烧物温度", "C. 阻止化学反应", "D. 转移可燃物"], answer: "B" },
+        { text: "扑救初期火灾时，哪种方法不适用？", options: ["A. 隔离法", "B. 窒息法", "C. 放任燃烧", "D. 抑制法"], answer: "C" },
+        { text: "干粉灭火器使用前为什么要上下颠倒摇晃？", options: ["A. 检查是否漏气", "B. 使干粉松动", "C. 增加压力", "D. 清洁喷嘴"], answer: "B" },
+        { text: "干粉灭火器的保险销在什么情况下拔出？", options: ["A. 购买后立即拔出", "B. 检查时拔出", "C. 准备喷射前拔出", "D. 每年保养时拔出"], answer: "C" },
+        { text: "干粉灭火器压力表指针在黄色区域表示？", options: ["A. 压力正常", "B. 压力过低", "C. 压力过高", "D. 灭火器无效"], answer: "C" },
+        { text: "使用干粉灭火器的正确步骤顺序是？① 拉出保险销 ② 检查压力表 ③ 对准火焰喷射 ④ 上下颠倒摇晃", options: ["A. ②④①③", "B. ①②③④", "C. ④②①③", "D. ①④②③"], answer: "A" },
+        { text: "拨打119报警时，首先应说明什么？", options: ["A. 火灾原因", "B. 灾害地点", "C. 报警人姓名", "D. 火灾损失预估"], answer: "B" },
+        { text: "报警时，以下哪项信息不是必须说明的？", options: ["A. 燃烧物质", "B. 受困人员情况", "C. 报警人家庭住址", "D. 火势大小"], answer: "C" },
+        { text: "打完119电话后，正确的做法是？", options: ["A. 等待消防队联系", "B. 到路口迎接消防车并清理消防通道", "C. 继续救火", "D. 离开现场"], answer: "B" },
+        { text: "向公司应急中心通报火灾时，应首先说明？", options: ["A. 火灾原因", "B. 自己的姓名和部门", "C. 火势发展情况", "D. 是否需要外部救援"], answer: "B" },
+        { text: "报警时留下联系方式的主要目的是？", options: ["A. 便于消防队回访", "B. 便于消防队及时联系报警人", "C. 便于统计报警人数", "D. 便于媒体采访"], answer: "B" },
+        { text: "以下哪个是119报警的正确话术内容？", options: ["A. “我家着火了，快来”", "B. “我在XX公司XX路XX号，XX楼层XX区域发生火灾，火势较大”", "C. “着火了，你们看着办”", "D. “我这里冒烟了”"], answer: "B" },
+        { text: "向应急中心通报时，应要求对方做什么？", options: ["A. 立即疏散全厂", "B. 启动相关应急程序", "C. 关闭所有电源", "D. 拨打119"], answer: "B" },
+        { text: "报警时保持镇定的主要原因是什么？", options: ["A. 显得专业", "B. 便于准确传达信息", "C. 避免被责骂", "D. 节省时间"], answer: "B" },
+        { text: "火灾逃生时，为什么不能乘坐电梯？", options: ["A. 电梯速度慢", "B. 电梯可能因火灾断电导致被困", "C. 电梯空间小", "D. 电梯容易着火"], answer: "B" },
+        { text: "火灾逃生时，应用什么捂住口鼻？", options: ["A. 干毛巾", "B. 湿毛巾或湿口罩", "C. 塑料袋", "D. 手套"], answer: "B" },
+        { text: "逃生时为什么要俯身前行？", options: ["A. 防止被绊倒", "B. 避免吸入上方浓烟", "C. 加快速度", "D. 便于观察地面"], answer: "B" },
+        { text: "若无法逃生，正确的做法是？", options: ["A. 跳楼", "B. 躲在床底", "C. 沿楼梯上至平台或站在醒目窗口发出求救信号", "D. 用湿棉被封住门后继续睡觉"], answer: "C" },
+        { text: "火灾发生时，以下哪项行为是错误的？", options: ["A. 及时报警", "B. 贪恋财物返回火场", "C. 沉着冷静有序逃生", "D. 用安全通道疏散"], answer: "B" },
+        { text: "逃生时应利用什么进行疏散？", options: ["A. 安全出口标志指示的通道", "B. 货梯", "C. 观光电梯", "D. 消防电梯（未授权）"], answer: "A" },
+        { text: "防毒面具使用前必须检查？", options: ["A. 是否美观", "B. 滤毒盒是否在使用期内", "C. 是否防雨", "D. 是否有夜光功能"], answer: "B" },
+        { text: "防毒面具使用前，应撕开什么？", options: ["A. 外包装盒", "B. 真空包装", "C. 头带", "D. 滤毒盒"], answer: "B" }
+    ];
+
+    // 全局变量
+    let currentExamQuestions = [];
+    let userSelections = [];
+    let retakeUsed = false;
+    let examSubmitted = false;
+    let retakeBtn = document.getElementById('retakeBtn');
+    let submitBtn = document.getElementById('submitBtn');
+    let questionsContainer = document.getElementById('questionsContainer');
+    let resultAreaDiv = document.getElementById('resultArea');
+
+    // 生成二维码：基于当前页面完整URL (保证手机扫码后打开相同页面)
+    function generateQRCode() {
+        const qrcodeDiv = document.getElementById('qrcode');
+        if (qrcodeDiv) {
+            // 清空之前内容（如果有）
+            qrcodeDiv.innerHTML = "";
+            let currentUrl = window.location.href;
+            // 如果当前 url 为 file 协议，给出友好提示，但仍尝试生成（实际无法跨设备访问）
+            if (currentUrl.startsWith('file://')) {
+                qrcodeDiv.innerHTML = '<div style="font-size:10px;color:#e67e22;">⚠️ 请部署到Web服务器后扫码有效</div>';
+                // 额外加一个复制链接按钮
+                const copyBtn = document.createElement('button');
+                copyBtn.innerText = '📋 复制链接分享';
+                copyBtn.style.marginTop = '8px';
+                copyBtn.style.fontSize = '10px';
+                copyBtn.style.padding = '4px 8px';
+                copyBtn.style.background = '#f0ad4e';
+                copyBtn.style.border = 'none';
+                copyBtn.style.borderRadius = '20px';
+                copyBtn.style.cursor = 'pointer';
+                copyBtn.onclick = () => {
+                    navigator.clipboard.writeText(currentUrl).then(() => alert('链接已复制，可发送给学员手机打开')).catch(() => alert('复制失败，手动复制地址栏链接'));
+                };
+                qrcodeDiv.appendChild(copyBtn);
+                return;
+            }
+            try {
+                new QRCode(qrcodeDiv, {
+                    text: currentUrl,
+                    width: 100,
+                    height: 100,
+                    colorDark: "#1e3c2c",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            } catch(e) {
+                qrcodeDiv.innerHTML = '<span style="font-size:10px;">二维码生成失败<br>手动复制链接</span>';
+            }
+        }
+    }
+
+    // 辅助：随机抽取n道不同题目
+    function getRandomQuestions(n) {
+        if (n > FULL_QUESTION_SET.length) n = FULL_QUESTION_SET.length;
+        const shuffled = [...FULL_QUESTION_SET];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        return shuffled.slice(0, n);
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function renderExam() {
+        if (!currentExamQuestions.length) {
+            questionsContainer.innerHTML = '<div style="padding:20px;text-align:center;">加载题目失败，请刷新页面</div>';
+            return;
+        }
+        let html = '';
+        currentExamQuestions.forEach((q, idx) => {
+            const selectedVal = userSelections[idx] || '';
+            html += `
+                <div class="question-card" data-qidx="${idx}">
+                    <div class="q-title">
+                        <span class="q-num">第 ${idx+1} 题</span>
+                        <span style="font-size:0.8rem; color:#2a7f4e;">（10分）</span>
+                    </div>
+                    <div class="question-text">${escapeHtml(q.text)}</div>
+                    <div class="options">
+            `;
+            q.options.forEach(opt => {
+                const optLetter = opt.charAt(0);
+                const isChecked = (selectedVal === optLetter);
+                html += `
+                    <label class="option" style="cursor:pointer;">
+                        <input type="radio" name="q${idx}" value="${optLetter}" ${isChecked ? 'checked' : ''} ${examSubmitted ? 'disabled' : ''}>
+                        <span class="option-text">${escapeHtml(opt)}</span>
+                    </label>
+                `;
+            });
+            html += `</div></div>`;
+        });
+        questionsContainer.innerHTML = html;
+
+        if (!examSubmitted) {
+            for (let i = 0; i < currentExamQuestions.length; i++) {
+                const radios = document.querySelectorAll(`input[name="q${i}"]`);
+                radios.forEach(radio => {
+                    radio.addEventListener('change', (e) => {
+                        if (!examSubmitted) {
+                            userSelections[i] = e.target.value;
+                        }
+                    });
+                });
+            }
+        }
+    }
+
+    function computeAndShowResult() {
+        let unansweredIndices = [];
+        for (let i = 0; i < currentExamQuestions.length; i++) {
+            if (!userSelections[i]) unansweredIndices.push(i+1);
+        }
+        if (unansweredIndices.length > 0) {
+            alert(`您还有 ${unansweredIndices.length} 道题未作答 (题号: ${unansweredIndices.join(', ')})，请答完再提交。`);
+            return false;
+        }
+        let correctCount = 0;
+        const details = [];
+        for (let i = 0; i < currentExamQuestions.length; i++) {
+            const q = currentExamQuestions[i];
+            const userAns = userSelections[i];
+            const isCorrect = (userAns === q.answer);
+            if (isCorrect) correctCount++;
+            details.push({
+                index: i+1,
+                text: q.text,
+                userAnswer: userAns,
+                correctAnswer: q.answer,
+                correctText: q.options.find(opt => opt.startsWith(q.answer)) || q.answer,
+                isCorrect: isCorrect,
+                options: q.options
+            });
+        }
+        const totalScore = correctCount * 10;
+        const isPass = totalScore >= 80;
+        let analysisHtml = `<div class="result-panel"><div class="result-header">📊 考试成绩：${totalScore}分 (满分100)  ${isPass ? '✅ 合格' : '❌ 不合格'}</div>`;
+        analysisHtml += `<div style="margin-bottom: 20px;padding:8px 16px; background: #f0f9f0; border-radius:40px; display:inline-block;">✔️ 答对 ${correctCount} 题，答错 ${10-correctCount} 题，合格线80分</div>`;
+        analysisHtml += `<div style="margin-top:20px;"><strong>📖 答案解析</strong></div>`;
+        for (let d of details) {
+            const resultIcon = d.isCorrect ? '✅' : '❌';
+            const userOptionFull = d.options.find(opt => opt.startsWith(d.userAnswer)) || d.userAnswer;
+            const correctOptionFull = d.correctText;
+            analysisHtml += `
+                <div class="analysis-item">
+                    <div class="analysis-question">${resultIcon} 第${d.index}题：${escapeHtml(d.text)}</div>
+                    <div class="analysis-detail">
+                        您的答案：${escapeHtml(userOptionFull)} <br>
+                        正确答案：${escapeHtml(correctOptionFull)} <br>
+                        <span class="${d.isCorrect ? 'correct-badge' : 'wrong-badge'}">${d.isCorrect ? '回答正确' : '回答错误'}</span>
+                    </div>
+                </div>
+            `;
+        }
+        analysisHtml += `<div style="margin-top:20px; text-align:center; font-size:0.85rem;">🔔 消防安全，警钟长鸣</div></div>`;
+        resultAreaDiv.innerHTML = analysisHtml;
+        resultAreaDiv.style.display = 'block';
+        // 禁用所有radio并标记提交
+        document.querySelectorAll('.question-card input[type="radio"]').forEach(r => r.disabled = true);
+        examSubmitted = true;
+        submitBtn.disabled = true;
+        submitBtn.style.opacity = '0.6';
+        submitBtn.style.cursor = 'default';
+        if (!retakeUsed) {
+            retakeBtn.style.display = 'inline-flex';
+            retakeBtn.innerText = '🔄 重考（剩余1次）';
+        } else {
+            retakeBtn.style.display = 'none';
+        }
+        return true;
+    }
+
+    function resetForRetake() {
+        if (retakeUsed) {
+            alert('您已经使用过重考机会，无法再次重考。');
+            return false;
+        }
+        currentExamQuestions = getRandomQuestions(10);
+        userSelections = new Array(10).fill(null);
+        examSubmitted = false;
+        retakeUsed = true;
+        resultAreaDiv.style.display = 'none';
+        resultAreaDiv.innerHTML = '';
+        submitBtn.disabled = false;
+        submitBtn.style.opacity = '1';
+        retakeBtn.style.display = 'none';
+        renderExam();
+        const statusSpan = document.getElementById('retakeStatus');
+        if (statusSpan) statusSpan.innerText = '⚠️ 重考机会已使用 · 本次为最终成绩';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return true;
+    }
+
+    function initExam() {
+        currentExamQuestions = getRandomQuestions(10);
+        userSelections = new Array(10).fill(null);
+        examSubmitted = false;
+        retakeUsed = false;
+        submitBtn.disabled = false;
+        submitBtn.style.opacity = '1';
+        retakeBtn.style.display = 'none';
+        resultAreaDiv.style.display = 'none';
+        resultAreaDiv.innerHTML = '';
+        const statusSpan = document.getElementById('retakeStatus');
+        if (statusSpan) statusSpan.innerText = '📌 每人拥有1次重考机会（提交后可重考）';
+        renderExam();
+        generateQRCode();   // 页面加载时生成二维码（基于当前url）
+    }
+
+    function bindEvents() {
+        submitBtn.onclick = () => {
+            if (examSubmitted) {
+                alert('试卷已经提交过，如需重考请点击重考按钮。');
+                return;
+            }
+            computeAndShowResult();
+        };
+        retakeBtn.onclick = () => {
+            if (examSubmitted === true && !retakeUsed) {
+                if (confirm('重考将重新随机抽取10道题，之前答案和成绩将清空，确定重考吗？')) {
+                    resetForRetake();
+                }
+            } else if (retakeUsed) {
+                alert('重考机会已使用，无法再次重考。');
+            } else if (!examSubmitted) {
+                alert('您还没有提交当前试卷，请先提交后再决定是否重考。');
+            } else {
+                alert('无法重考');
+            }
+        };
+    }
+
+    initExam();
+    bindEvents();
+</script>
+</body>
+</html>
